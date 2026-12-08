@@ -59,6 +59,7 @@ const CHANNEL_OPTIONS = [
   { value: '乐刷', label: '乐刷' }, { value: '富友', label: '富友' },
   { value: '银盛', label: '银盛' }, { value: '国通', label: '国通' },
   { value: '华夏自收单-GT', label: '华夏自收单-GT' },
+  { value: '民生银行自收单', label: '民生银行自收单' },
 ];
 
 const DEVICE_TYPE_OPTIONS = [

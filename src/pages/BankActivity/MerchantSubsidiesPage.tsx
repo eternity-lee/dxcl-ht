@@ -36,6 +36,7 @@ const ALL_CHANNEL_OPTIONS = [
   '中投',
   '兴业自收单',
   '华夏自收单-GT',
+  '民生银行自收单',
 ];
 
 const CHANNEL_OPTIONS = ALL_CHANNEL_OPTIONS.map((c) => ({ value: c, label: c }));

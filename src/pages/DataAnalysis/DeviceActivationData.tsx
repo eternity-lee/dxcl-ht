@@ -23,7 +23,7 @@ const MOCK_DATA: DeviceActivation[] = Array.from({ length: 60 }, (_, i) => {
   return {
     id: String(i + 1), openTime: `2026-0${(i % 6) + 1}-${String((i % 28) + 1).padStart(2, '0')} 10:00:00`,
     deviceType: deviceTypes[i % 4], codeId: `CODE${String(3000 + i)}`, deviceSn: `SN${String(100000 + i)}`,
-    channel: ['易生', '乐刷', '富友', '银盛', '国通', '中投', '拉卡拉', '华夏自收单-GT'][i % 8],
+    channel: ['易生', '乐刷', '富友', '银盛', '国通', '中投', '拉卡拉', '华夏自收单-GT', '民生银行自收单'][i % 8],
     aggregatedMerchantId: `AGG${String(3000 + i)}`, thirdPartyMerchantId: `TP${String(800100000 + i)}`,
     merchantName: `激活商户${i + 1}`, operatingName: `经营名称${i + 1}`,
     merchantStatus: i % 5 === 4 ? '已清除' : '正常',
@@ -43,6 +43,7 @@ const CHANNEL_OPTIONS = [
   { value: '富友', label: '富友' }, { value: '银盛', label: '银盛' }, { value: '国通', label: '国通' },
   { value: '中投', label: '中投' }, { value: '拉卡拉', label: '拉卡拉' },
   { value: '华夏自收单-GT', label: '华夏自收单-GT' },
+  { value: '民生银行自收单', label: '民生银行自收单' },
 ];
 
 const DEVICE_TYPE_OPTIONS = [
