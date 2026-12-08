@@ -103,7 +103,7 @@ const bySubmitTimeDesc = (a: Merchant, b: Merchant): number => {
   if (!tb) return -1;
   return tb.localeCompare(ta);
 };
-/** 可切换通道（当前通道 / 目标通道只允许这 6 个，展示名与业务口径一致） */
+/** 可切换通道（当前通道 / 目标通道范围，展示名与业务口径一致；民生银行自收单仅与易生/银盛/国通/拉卡拉互切） */
 const SWITCH_CHANNEL_OPTIONS = [
   { value: '银盛', label: '银盛' },
   { value: '拉卡拉', label: '拉卡拉' },
@@ -111,6 +111,7 @@ const SWITCH_CHANNEL_OPTIONS = [
   { value: '国通', label: '国通' },
   { value: '兴业自收单', label: '兴业银行' },
   { value: '平安自收单', label: '平安银行' },
+  { value: '民生银行自收单', label: '民生银行自收单' },
 ];
 const SWITCH_CHANNEL_VALUES = SWITCH_CHANNEL_OPTIONS.map((o) => o.value);
 
@@ -118,7 +119,7 @@ const SWITCH_CHANNEL_VALUES = SWITCH_CHANNEL_OPTIONS.map((o) => o.value);
 const channelDisplayLabel = (v?: string): string =>
   SWITCH_CHANNEL_OPTIONS.find((o) => o.value === (v || '').trim())?.label || (v || '');
 
-/** 通道归一：不在 6 个可切换通道内的，按序号兜底映射到可切换通道 */
+/** 通道归一：不在可切换通道内的，按序号兜底映射到可切换通道 */
 const toSwitchChannel = (channel: string | undefined, seed: number): string => {
   const normalized = normalizeChannelName(channel);
   if (SWITCH_CHANNEL_VALUES.includes(normalized)) return normalized;
