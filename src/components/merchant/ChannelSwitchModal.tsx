@@ -13,7 +13,21 @@ import { hasChannelRatePolicy } from '../../data/d0SettlementRules';
 import { SWITCH_LIMIT_TIP, isChannelSwitchLimitReached } from '../../utils/channelSwitchLimit';
 
 /** 可选目标通道全集（同时也是可发起切换的当前通道范围：银盛 / 易生 / 国通 / 拉卡拉 / 兴业 / 平安） */
-export const CHANNELS = ['易生', '国通', '银盛', '拉卡拉', '兴业自收单', '平安自收单'];
+export const CHANNELS = ['易生', '国通', '银盛', '拉卡拉', '兴业自收单', '平安自收单', '民生银行自收单'];
+
+/** 民生银行自收单仅支持与以下通道互切 */
+export const MINSHENG_CHANNEL = '民生银行自收单';
+export const MINSHENG_SWITCH_PARTNERS = ['易生', '银盛', '国通', '拉卡拉'];
+
+/** 校验切换双方通道组合是否被允许（民生仅与 4 家互切） */
+export function isChannelSwitchPairAllowed(from?: string, to?: string): boolean {
+  const f = normalizeChannelName(from);
+  const t = normalizeChannelName(to);
+  if (!f || !t) return true;
+  if (f === MINSHENG_CHANNEL) return MINSHENG_SWITCH_PARTNERS.includes(t);
+  if (t === MINSHENG_CHANNEL) return MINSHENG_SWITCH_PARTNERS.includes(f);
+  return true;
+}
 
 /** 当前通道不在可切换范围时的统一提示 */
 export const CHANNEL_RANGE_TIP = '不在可切换通道范围内';
@@ -27,6 +41,8 @@ export function normalizeChannelName(channel?: string): string {
     平安银行: '平安自收单',
     平安: '平安自收单',
     华夏银行: '华夏自收单-GT',
+    民生银行: '民生银行自收单',
+    民生: '民生银行自收单',
   };
   return alias[raw] || raw;
 }
@@ -781,10 +797,13 @@ export function checkTargetChannelBlockReason(
 ): string | null {
   const normalized = normalizeChannelName(target);
   if (!isSwitchableChannel(normalized)) {
-    return `目标通道「${target}」不在可切换范围内（仅限银盛、易生、国通、拉卡拉、兴业、平安）`;
+    return `目标通道「${target}」不在可切换范围内（仅限易生、银盛、国通、拉卡拉、兴业、平安、民生银行自收单）`;
   }
   if (merchant.channel && normalized === normalizeChannelName(merchant.channel)) {
     return `目标通道「${target}」与当前通道一致，需重新确认目标通道`;
+  }
+  if (!isChannelSwitchPairAllowed(merchant.channel, normalized)) {
+    return `「民生银行自收单」仅支持与易生、银盛、国通、拉卡拉互切`;
   }
   const supportErr = checkTargetChannelSupport(normalized, merchant);
   if (supportErr) return supportErr;
@@ -808,14 +827,14 @@ export function validateChannelSwitchImportRow(
     return {
       ok: false,
       target,
-      reason: `当前通道「${m.channel}」不在可切换范围内（仅限银盛、易生、国通、拉卡拉、兴业、平安）`,
+      reason: `当前通道「${m.channel}」不在可切换范围内（仅限易生、银盛、国通、拉卡拉、兴业、平安、民生银行自收单）`,
     };
   }
   if (!isSwitchableChannel(target)) {
     return {
       ok: false,
       target,
-      reason: `目标通道「${targetInput}」不在可切换范围内（仅限银盛、易生、国通、拉卡拉、兴业、平安）`,
+      reason: `目标通道「${targetInput}」不在可切换范围内（仅限易生、银盛、国通、拉卡拉、兴业、平安、民生银行自收单）`,
     };
   }
   if (target === normalizeChannelName(m.channel)) {
@@ -1054,7 +1073,7 @@ export interface CsvImportConfig {
 /** 商户列表通用导入：审核通过商户、目标通道不限 */
 export const CSV_IMPORT_DEFAULT: CsvImportConfig = {
   scopeText:
-    '仅「审核状态=审核通过」「商户状态=正常」「交易状态=开启」「无进行中通道变更」，且 24 小时内发起+重提未超过 3 次的商户可发起切换；目标通道仅限银盛、易生、国通、拉卡拉、兴业、平安，需与当前通道不同并已配置费率政策。',
+    '仅「审核状态=审核通过」「商户状态=正常」「交易状态=开启」「无进行中通道变更」，且 24 小时内发起+重提未超过 3 次的商户可发起切换；目标通道仅限易生、银盛、国通、拉卡拉、兴业、平安、民生银行自收单（民生仅支持与易生/银盛/国通/拉卡拉互切），需与当前通道不同并已配置费率政策。',
   eligibleAudits: ['审核通过'],
 };
 
